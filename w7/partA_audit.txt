@@ -1,0 +1,199 @@
+
+======================================================================
+district_transit.csv (as filed): 25 rows
+======================================================================
+dtypes:
+code                       str
+district                   str
+population               int64
+households               int64
+area_km2               float64
+lon                    float64
+lat                    float64
+income_pc_usd            int64
+stops                    int64
+road_km                float64
+boardings_annual         int64
+fare_concession_pct    float64
+vehicles_registered      int64
+key ['code'] unique: True  (repeated keys: 0)
+fully duplicated rows: 0
+numeric ranges:
+                             min           max
+population           468000.0000  1.096600e+07
+households            76721.0000  1.566571e+06
+area_km2               1180.0000  9.567760e+04
+lon                      66.4133  7.352820e+01
+lat                      25.9456  3.503450e+01
+income_pc_usd          2600.0000  1.340000e+04
+stops                    35.0000  2.963000e+03
+road_km                  -1.0000  4.586000e+03
+boardings_annual      14551.0000  1.774201e+08
+fare_concession_pct       0.3260  3.850000e+01
+vehicles_registered   34419.0000  9.510080e+05
+join to GeoJSON on code, as filed: 22 of 24 matched; unmatched register rows: ['d13', 'D 20', 'D00']
+
+======================================================================
+routes.csv (as filed): 36 rows
+======================================================================
+dtypes:
+route_id                    str
+mode                        str
+corridor                    str
+length_km               float64
+stops                     int64
+fleet                     int64
+districts_served            str
+boardings_annual          int64
+punctuality_pct         float64
+crowding_index          float64
+cost_recovery_pct       float64
+subsidy_pkr_per_trip    float64
+key ['route_id'] unique: True  (repeated keys: 0)
+fully duplicated rows: 0
+numeric ranges:
+                            min           max
+length_km                  11.0  4.710000e+01
+stops                       8.0  3.300000e+01
+fleet                       6.0  6.900000e+01
+boardings_annual      3191272.0  1.381480e+08
+punctuality_pct            62.9  9.990000e+02
+crowding_index              0.4  1.320000e+00
+cost_recovery_pct           0.0  6.630000e+01
+subsidy_pkr_per_trip       12.9  5.090000e+01
+mode labels as filed:
+mode
+Bus                  22
+Metro                 4
+Ferry                 4
+BRT                   3
+brt                   2
+Bus Rapid Transit     1
+district codes in routes with no register row: []
+
+======================================================================
+ridership_daily.csv (as filed): 2,159 rows
+======================================================================
+dtypes:
+date                 str
+mode                 str
+trips_scheduled    int64
+trips_operated     int64
+trips_on_time      int64
+boardings          int64
+delay_minutes      int64
+key ['date', 'mode'] unique: False  (repeated keys: 23)
+fully duplicated rows: 23
+numeric ranges:
+                     min        max
+trips_scheduled    175.0     9479.0
+trips_operated     170.0     9428.0
+trips_on_time      137.0     7069.0
+boardings        28706.0  1460461.0
+delay_minutes      171.0    32900.0
+dates not YYYY-MM-DD: 385. A month-first parse fails on 230 and accepts 155: 137 become a different day, 18 have day = month and stay the same
+duplicates visible before parsing dates: 23; after parsing: 30
+mode  date   
+Bus   2026-05    30
+
+calendar: 2025-04-01 to 2026-09-30, 548 days x 4 modes = 2192 slots; never filed: 63
+mode
+Ferry    22
+Bus      19
+Metro    18
+BRT       4
+longest gap: 14 days, Metro, 2026-02-09 to 2026-02-22
+
+======================================================================
+fare_revenue.csv (as filed): 288 rows
+======================================================================
+dtypes:
+month            str
+mode             str
+ticket_type      str
+trips          int64
+revenue_pkr    int64
+key ['month', 'mode', 'ticket_type'] unique: True  (repeated keys: 0)
+fully duplicated rows: 0
+numeric ranges:
+                   min           max
+trips          56946.0  2.695075e+07
+revenue_pkr  2271614.0  1.312697e+09
+months: 2025-04 to 2026-09 (18); missing months: 0
+drilldown_check trips: summing every row = 200.0% of parts; parts match the published summary: True
+drilldown_check revenue_pkr: summing every row = 200.0% of parts; parts match the published summary: True
+
+======================================================================
+cross-file checks
+======================================================================
+register: 24 rows, population 57,857,000, households 8,908,512
+GeoJSON matched after repair: 24 of 24
+boardings per 1,000 residents (divisor population, min 468,000): 4,683 to 30,655, pooled 15,099
+register boardings 873,564,130 vs route table 873,564,820 (difference 690)
+overlap_factor by district: 2,704,739,571 = 3.096x; 28 of 36 routes in more than one district, mean 2.56, max 4
+returns, 12 months to 2026-08-31: 845,531,940 boardings = 96.8% of the register
+  38 unfiled slots in that year; at each month's usual daily level they would hold about 28,343,017, against a gap of 28,032,190
+r(boardings, population) = 0.945; r(rate, population) = 0.249
+top 3 by count: ['D17', 'D09', 'D13']; top 3 by rate: ['D12', 'D21', 'D09']
+5 most populous ['D17', 'D09', 'D24', 'D13', 'D11']: 12.6% of land, 59.9% of people
+punctuality, quarters Q2 2025 v Q2 2026: +1.73 = within -1.10 + mix +2.82; every mode fell: True
+punctuality, first 3 v last 3 complete months: +2.02 = within -1.38 + mix +3.40; every mode fell: True
+punctuality, first 6 v last 6 complete months: +1.52 = within -1.10 + mix +2.61; every mode fell: True
+boardings per journey, whole file: 1.305; mean fare 39.3 PKR; journeys 934,051,014; revenue 36,669,953,119 PKR
+
+======================================================================
+channel_conflicts() for the Task D screen
+======================================================================
+ok=True  conflicts={}
+channels used={'hue': ['direction of change'], 'shape': ['direction of change'], 'x': ['change in on-time points', 'quarter', 'cause'], 'y': ['mode', 'share of departures', 'revenue PKR'], 'lightness': ['boardings per 1,000 residents']}
+redundant (on purpose)={'direction of change': ['hue', 'shape']}
+
+Task D screen
+deutan simulation
+  #0072B2  ->  #3B67B1
+  #D55E00  ->  #9E8C00
+  #9AA7B4  ->  #9FA4B4
+  #16202E  ->  #181E2E
+  worst pair #D55E00 / #9AA7B4: delta E 17.7 (clear)
+
+Task D screen
+protan simulation
+  #0072B2  ->  #5375B5
+  #D55E00  ->  #817100
+  #9AA7B4  ->  #A2A7B5
+  #16202E  ->  #1B212F
+  worst pair #0072B2 / #9AA7B4: delta E 18.5 (clear)
+
+Task D screen
+tritan simulation
+  #0072B2  ->  #008289
+  #D55E00  ->  #EB4050
+  #9AA7B4  ->  #94AAAB
+  #16202E  ->  #0D2325
+  worst pair #0072B2 / #9AA7B4: delta E 18.3 (clear)
+
+Tasks B and C (modes)
+deutan simulation
+  #0072B2  ->  #3B67B1
+  #D55E00  ->  #9E8C00
+  #009E73  ->  #8A8676
+  #16202E  ->  #181E2E
+  worst pair #D55E00 / #009E73: delta E 11.0 (ok)
+
+Tasks B and C (modes)
+protan simulation
+  #0072B2  ->  #5375B5
+  #D55E00  ->  #817100
+  #009E73  ->  #9A9271
+  #16202E  ->  #1B212F
+  worst pair #D55E00 / #009E73: delta E 13.0 (ok)
+
+Tasks B and C (modes)
+tritan simulation
+  #0072B2  ->  #008289
+  #D55E00  ->  #EB4050
+  #009E73  ->  #009E92
+  #16202E  ->  #0D2325
+  worst pair #0072B2 / #009E73: delta E 8.4 (ok)
+
+wrote clean/ and partA_decisions.md
